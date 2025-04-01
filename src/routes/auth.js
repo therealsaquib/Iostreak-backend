@@ -1,28 +1,43 @@
-const express = require("express");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-const User = require("../models/user");
-const authMiddleware = require("../middleware/authMiddleware");
+
+
+
+import express from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import User from "../models/user.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
 // Register Route
 router.post("/register", async (req, res) => {
     try {
+        console.log("Incoming Request Body:", req.body); // Log request body
+
         const { name, college, email, password } = req.body;
+
+        // Check if all fields are provided
+        if (!name || !college || !email || !password) {
+            console.log("Missing Fields:", { name, college, email, password }); // Log missing values
+            return res.status(400).json({ msg: "All fields are required" });
+        }
 
         let user = await User.findOne({ email, college });
         if (user) return res.status(400).json({ msg: "User already exists" });
 
         const salt = await bcrypt.genSalt(10);
+        console.log("Generated Salt:", salt);
+
         const hashedPassword = await bcrypt.hash(password, salt);
+        console.log("Hashed Password:", hashedPassword);
 
         user = new User({ name, college, email, password: hashedPassword });
         await user.save();
 
         res.status(201).json({ msg: "User registered successfully" });
     } catch (error) {
-        res.status(500).json({ msg: "Server error" });
+        console.error("Error in Register Route:", error.message);
+        res.status(500).json({ msg: "Server error", error: error.message });
     }
 });
 
@@ -75,4 +90,4 @@ router.get("/profile", authMiddleware, async (req, res) => {
     }
 });
 
-module.exports = router;
+export default router;
