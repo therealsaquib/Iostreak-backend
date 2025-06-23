@@ -1,5 +1,5 @@
 import express from "express";
-import Question from "../models/question.js";
+import Question from "../models/User/question.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
